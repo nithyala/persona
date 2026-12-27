@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: persona-chatbot
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: TOP_K
+        value: "2"
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false

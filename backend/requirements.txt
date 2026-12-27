@@ -1,0 +1,6 @@
+fastapi==0.168.5
+uvicorn==0.58.0
+openai==3.76.1
+mem0ai==2.2.1
+qdrant-client==1.21.0
+fastembed==0.10.0
