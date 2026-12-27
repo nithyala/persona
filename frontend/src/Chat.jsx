@@ -122,7 +122,7 @@ export default function Chat({ session, onExpired }) {
         {notice && <p className="error" role="alert">{notice}</p>}
         <div className="row">
           <button type="button" onClick={() => setTurns([])} disabled={busy || !turns.length}>New chat</button>
-          <input aria-label="Your question" value={input} placeholder="Give me an example of AI engineering in real time"
+          <input aria-label="Your question" value={input} placeholder="Type here"
             maxLength={8000} onChange={(e) => { setInput(e.target.value); setNotice(""); }} />
           <button className="primary" disabled={busy}>{busy ? "Working…" : "Send"}</button>
         </div>

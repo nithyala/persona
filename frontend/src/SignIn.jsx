@@ -26,7 +26,7 @@ export default function SignIn({ message, onSignedIn }) {
 
   return (
     <form className="card signin" onSubmit={(e) => { e.preventDefault(); submit(login); }}>
-      <p>A chatbot that learns how you like things explained, and shows you how it does it.</p>
+      <h2>Welcome to PersonaPal</h2>
       <label>User ID
         <input value={userId} autoComplete="username" autoCapitalize="none" spellCheck="false"
           placeholder="Type your user ID" onChange={(e) => setUserId(e.target.value)} />

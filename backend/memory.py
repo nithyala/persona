@@ -61,16 +61,23 @@ account data. A plain question with no style signal gives no pattern. Do not add
 a pattern that means the same as a saved one. If the message contradicts a saved
 pattern, put that pattern's number in "remove".
 
-Write each pattern as a short general sentence that does not mention the topic.
+Write each pattern as "Prefers" plus the user's own style words, as short as
+possible, without the topic. Do not add, explain or upgrade words. For example,
+"flowchart" becomes "Prefers flowcharts", never "Prefers visual explanations such
+as flowcharts", and "real examples" never becomes "practical examples".
 Reply with JSON only: {"add": ["..."], "remove": [1]}
 
 Examples:
 "Give me an example of AI engineering in real time"
-{"add": ["Prefers practical, real-world examples"], "remove": []}
+{"add": ["Prefers real-time examples"], "remove": []}
+"Prepare a flowchart for machine learning"
+{"add": ["Prefers flowcharts"], "remove": []}
+"Give real examples of APIs"
+{"add": ["Prefers real examples"], "remove": []}
 "What is machine learning?"
 {"add": [], "remove": []}
 "Explain DNS step by step in simple words"
-{"add": ["Prefers step-by-step explanations", "Prefers simple words"], "remove": []}"""
+{"add": ["Prefers step by step explanations", "Prefers simple words"], "remove": []}"""
 
 
 def parse_extraction(text: str) -> Dict[str, list]:

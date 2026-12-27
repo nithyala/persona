@@ -16,7 +16,7 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>Persona chatbot</h1>
+        <h1>PersonaPal</h1>
         {session && (
           <div className="buttons">
             <span className="muted">{session.user_id}</span>
