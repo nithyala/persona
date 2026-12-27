@@ -52,9 +52,11 @@ MEM0_CONFIG = {
 
 EXTRACTION_PROMPT = """You learn HOW a user likes things explained, from their latest message.
 
-Look for style: examples, step-by-step, level of detail, simple words, tables,
-bullet points, analogies, code, tone. A style request inside a one-off question
-still counts, because it shows how this user likes to learn.
+Look for ANY way the user wants the answer given. Samples: examples, flowcharts,
+step by step, short or detailed, simple words, tables, bullet points, analogies,
+code, tone, a story, a comparison. This list is not complete. Whenever the message
+asks for a style, you MUST add it, even in a one-off question and even if it is the
+user's first message. If it asks for several styles, add each one separately.
 
 Never record topics, facts about the user, names, or financial, health or
 account data. A plain question with no style signal gives no pattern. Do not add
@@ -68,6 +70,8 @@ as flowcharts", and "real examples" never becomes "practical examples".
 Reply with JSON only: {"add": ["..."], "remove": [1]}
 
 Examples:
+"Explain AI with an example"
+{"add": ["Prefers examples"], "remove": []}
 "Give me an example of AI engineering in real time"
 {"add": ["Prefers real-time examples"], "remove": []}
 "Prepare a flowchart for machine learning"
@@ -80,13 +84,15 @@ Examples:
 {"add": ["Prefers step by step explanations", "Prefers simple words"], "remove": []}"""
 
 
-def parse_extraction(text: str) -> Dict[str, list]:
-    """Read the model's JSON, even if it is wrapped in a code block."""
+def parse_extraction(text: str):
+    """Read the model's JSON, even inside a code block. Returns None if there is none."""
     match = re.search(r"\{.*\}", text, re.DOTALL)
     try:
-        data = json.loads(match.group(0)) if match else {}
+        data = json.loads(match.group(0)) if match else None
     except json.JSONDecodeError:
-        data = {}
+        data = None
+    if data is None:
+        return None
     add, remove = data.get("add"), data.get("remove")
     return {
         "add": [p.strip()[:200] for p in add if isinstance(p, str) and p.strip()][:5]
@@ -162,11 +168,14 @@ class BehavioralMemory:
         """Extract patterns from the user's message, then store them."""
         saved = self.list(user_id)
         numbered = "\n".join(f"{i}. {p['pattern']}" for i, p in enumerate(saved, 1)) or "none"
-        raw = llm.complete([
+        prompt = [
             {"role": "system", "content": EXTRACTION_PROMPT},
             {"role": "user", "content": f"Saved patterns:\n{numbered}\n\nLatest message:\n{message}"},
-        ])
-        result = parse_extraction(raw)
+        ]
+        # Ask once more if the reply is not readable JSON.
+        result = parse_extraction(llm.complete(prompt)) or parse_extraction(llm.complete(prompt))
+        if result is None:
+            return {"added": [], "removed": [], "unreadable": True}
 
         def work():
             removed = []

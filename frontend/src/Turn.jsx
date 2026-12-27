@@ -22,7 +22,8 @@ function retrieveText({ user_id, collection, query, top_k, used, skipped }) {
   ].join("\n");
 }
 
-function storeText({ user_id, collection, added, removed }) {
+function storeText({ user_id, collection, added, removed, unreadable }) {
+  if (unreadable) return "the model's reply could not be read, nothing saved. Try again or use another model.";
   if (!added.length && !removed.length) return "no new pattern, nothing saved";
   return [
     ...added.flatMap((p) => [`extracted: "${p.pattern}"`, `saved to: ${collection} / ${user_id}`, `record id: ${p.id}`]),

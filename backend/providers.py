@@ -56,9 +56,11 @@ class LLM:
             api_key=api_key, base_url=self.config["base_url"], timeout=60, max_retries=1
         )
 
-    def _create(self, messages: List[Dict[str, str]], stream: bool):
+    def _create(self, messages: List[Dict[str, str]], stream: bool, effort: str = ""):
         args = {"model": self.model, "messages": messages, "stream": stream}
-        fast = self.config["fast"]
+        fast = dict(self.config["fast"])
+        if effort and "reasoning_effort" in fast:
+            fast["reasoning_effort"] = effort
         try:
             return self.client.chat.completions.create(**args, **fast)
         except BadRequestError:
@@ -72,7 +74,8 @@ class LLM:
                 yield chunk.choices[0].delta.content
 
     def complete(self, messages: List[Dict[str, str]]) -> str:
-        return self._create(messages, stream=False).choices[0].message.content or ""
+        # Used after the answer is shown, so it can think a little for accuracy.
+        return self._create(messages, stream=False, effort="low").choices[0].message.content or ""
 
 
 def explain_error(error: Exception, llm: LLM) -> str:
